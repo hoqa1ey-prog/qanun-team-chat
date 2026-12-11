@@ -1,0 +1,357 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>برنامج دردشة واجتماعات الفريق — القانون على السبورة</title>
+<style>
+:root{--bg:#111827;--surface:#1F2937;--teal:#0F766E;--gold:#D4A853;--text:#E5E7EB}
+*{box-sizing:border-box}body{font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--text);margin:0;line-height:1.7}
+header.top{background:var(--surface);border-bottom:2px solid var(--gold);padding:14px 16px;text-align:center}
+h1{color:var(--gold);font-size:clamp(19px,5vw,27px);margin:0}.sub{color:var(--text);opacity:.75;font-size:14px}
+main{max-width:1100px;margin:auto;padding:14px}
+.card{background:var(--surface);border:1px solid var(--teal);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+h2{font-size:19px;margin:0 0 8px;color:var(--gold)}h3{font-size:16px;color:var(--gold);margin:14px 0 6px}
+label{display:block;font-size:14px;color:var(--text);margin-top:10px}
+input,select,textarea{width:100%;padding:12px;margin:4px 0;border-radius:10px;border:1px solid var(--teal);background:var(--bg);color:var(--text);font-size:16px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+button{background:var(--teal);color:var(--text);border:0;padding:11px 18px;border-radius:10px;cursor:pointer;margin:6px 0 6px 6px;font-size:15px;font-weight:600}
+button:hover{background:var(--gold);color:var(--bg)}button.ghost{background:var(--bg);border:1px solid var(--teal)}button.danger{background:var(--gold);color:var(--bg)}button.small{padding:6px 12px;font-size:13px}
+.steps{background:var(--bg);border:1px dashed var(--gold);border-radius:12px;padding:10px 16px;font-size:14px;color:var(--text)}
+.err{color:var(--gold);background:var(--bg);border:1px solid var(--gold);border-radius:10px;padding:10px;display:none}
+.ok{color:var(--text);background:var(--teal);border-radius:10px;padding:10px;display:none}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px;background:var(--surface);border:1px solid var(--teal);border-radius:14px;padding:8px;margin:14px 0;position:sticky;top:0;z-index:5}
+nav.tabs button{background:var(--bg);margin:0;flex:1 1 auto;padding:10px 8px;font-size:14px}
+nav.tabs button.active{background:var(--gold);color:var(--bg)}
+.room{display:inline-block;background:var(--bg);border:1px solid var(--teal)}.room.active{background:var(--gold);color:var(--bg)}
+.msg{border-bottom:1px solid var(--teal);padding:10px 2px}.from{color:var(--gold);font-weight:bold}
+small{color:var(--text);opacity:.7}.member{display:flex;flex-wrap:wrap;gap:4px;align-items:center;border-bottom:1px solid var(--teal);padding:8px 0}
+.badge{background:var(--bg);border:1px solid var(--teal);border-radius:999px;padding:2px 10px;font-size:12px}
+.secret{margin-top:8px;padding:8px;background:var(--bg);border:1px solid var(--gold);border-radius:8px;word-break:break-all}.secret code{color:var(--gold);font-size:15px}
+.badge.admin{background:var(--gold);color:var(--bg)}.badge.pending{background:var(--gold);color:var(--bg)}.badge.active{background:var(--teal);color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--bg);border:1px solid var(--teal);border-radius:14px;padding:16px;text-align:center}
+.stat b{display:block;font-size:28px;color:var(--gold)}.stat span{color:var(--text);opacity:.75;font-size:13px}
+.item{border-bottom:1px solid var(--teal);padding:10px 2px}.done{opacity:.55;text-decoration:line-through}
+section.page{display:none}section.page.show{display:block}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#6b7280;margin-inline-end:7px;vertical-align:middle}
+.dot.on{background:#22c55e;box-shadow:0 0 7px #22c55e}
+.summon-banner{display:none;background:var(--gold);color:var(--bg);border-radius:14px;padding:14px 18px;margin:14px 0;font-weight:700}.summon-banner button{background:var(--bg);color:var(--gold)}
+.pres{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;border-bottom:1px solid var(--teal);padding:7px 0}
+.msg img.att{max-width:min(100%,420px);max-height:420px;border-radius:12px;border:1px solid var(--teal);display:block;margin:6px 0}
+.msg audio.att{width:min(100%,420px);display:block;margin:6px 0}
+.attdoc{display:inline-block;background:var(--bg);border:1px solid var(--gold);border-radius:10px;padding:8px 14px;margin:6px 0;color:var(--gold);text-decoration:none;font-weight:600}
+.recbar{display:none;background:var(--bg);border:1px dashed var(--gold);border-radius:12px;padding:10px 14px;margin:8px 0}
+.recdot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ef4444;margin-inline-end:8px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+@media(max-width:600px){main{padding:10px}.card{padding:14px}button{width:100%;margin:6px 0}nav.tabs button,.room,button.small{width:auto}}
+</style></head><body>
+<header class="top"><h1>⚖️ برنامج دردشة واجتماعات الفريق</h1><div class="sub">القانون على السبورة — دخول خاص بالفريق فقط</div></header>
+<main>
+<div id="auth">
+<div class="card" style="max-width:520px;margin:14px auto"><h2>دخول البرنامج</h2>
+<label>اسمك</label><select id="handle" onchange="authHint()"></select>
+<label>كود التفعيل أو كود إعادة تعيين الرقم السري <small>(لو حسابك مفعّل ومعاك رقمك السري سيبه فاضي)</small></label>
+<input id="code" placeholder="الكود اللي وصلك من الإدارة على الخاص" autocomplete="off" oninput="authHint()">
+<label>الرقم السري PIN (٤–٨ أرقام)</label>
+<input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN">
+<button id="enterbtn" onclick="enter()" style="width:100%;font-size:17px;padding:14px">دخول البرنامج</button>
+<div class="steps" id="authhint">اختار اسمك واكتب رقمك السري. أول مرة؟ اكتب كود التفعيل واختار PIN جديد، وبعد تأكيد الإدارة ادخل بنفس الـPIN.</div>
+<p id="authmsg"></p></div>
+</div>
+
+<div id="app" style="display:none">
+<nav class="tabs" id="tabs">
+<button data-page="dash" class="active" onclick="go('dash')">🏠 الداش بورد</button>
+<button data-page="chat" onclick="go('chat')">💬 الغرف والمحادثة</button>
+<button data-page="tasks" onclick="go('tasks')">✅ المهام</button>
+<button data-page="meetings" onclick="go('meetings')">📅 الاجتماعات</button>
+<button data-page="decisions" onclick="go('decisions')">⚖️ القرارات</button>
+<button data-page="search" onclick="go('search')">🔎 بحث</button>
+<button data-page="admin" id="admintab" style="display:none" onclick="go('admin')">🛡️ لوحة الإدارة</button>
+<button data-page="settings" onclick="go('settings')">⚙️ إعداداتي</button>
+</nav>
+<div id="summonbanner" class="summon-banner"></div>
+<div class="card" style="padding:12px 18px"><b id="me"></b> <span class="badge active" id="onlinecount"></span> <small id="presencenote">الحضور والرسائل بيتحدثوا تلقائيًا كل دقيقة</small> <button id="summonbtn" style="display:none;background:var(--gold);color:var(--bg)" onclick="summonAll()">📣 استدعاء الفريق كله</button> <span id="summonmsg"></span> <button class="ghost small" onclick="logout()">تسجيل الخروج</button></div>
+
+<section class="page show" id="page-dash">
+<div class="card"><h2>الداش بورد</h2><div class="grid" id="stats"></div>
+<h3>حضور الفريق الآن</h3><div id="presence">جارٍ التحميل...</div>
+<h3>آخر الرسائل</h3><div id="recent">جارٍ التحميل...</div>
+<h3>المنشنات اللي تخصك</h3><div id="inbox">لا منشنات بعد</div></div>
+</section>
+
+<section class="page" id="page-chat">
+<div class="card"><h2>الغرف</h2><div id="rooms"></div></div>
+<div class="card"><h3 id="roomtitle"></h3><div id="msgs"></div>
+<label>رسالتك (للمنشن اكتب @ وبعده اسم العضو بالعربي، أو اضغط اسمه تحت، وللرد اضغط «رد» تحت أي رسالة)</label>
+<div id="mentionchips"></div>
+<div id="replyinfo"></div>
+<textarea id="text" rows="3" placeholder="اكتب رسالتك هنا..."></textarea>
+<div id="recbar" class="recbar"></div>
+<button onclick="post()">إرسال الرسالة</button>
+<button id="voicebtn" class="ghost" onclick="toggleRecord()">🎙️ تحدث بالصوت</button>
+<button class="ghost" onclick="document.getElementById('fileinput').click()">📎 إرسال مستند أو صورة</button>
+<input type="file" id="fileinput" style="display:none" accept="image/png,image/jpeg,image/gif,image/webp,audio/*,.pdf,.txt,.md,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx" onchange="sendFile(this)">
+<div class="steps">الصوت: اضغط «تحدث بالصوت» وسجّل، وبعدها اسمع التسجيل وابعت أو الغي. المستندات والصور: الحد الأقصى ٣ ميجا، والأنواع المسموحة صور وصوت وPDF ومستندات أوفيس ونصوص.</div>
+<p id="postmsg"></p></div>
+</section>
+
+<section class="page" id="page-tasks">
+<div class="card"><h2>المهام</h2>
+<label>مهمة جديدة</label><input id="tasktitle" placeholder="عنوان المهمة">
+<label>المكلَّف بها</label><select id="taskassignee"></select>
+<label>القسم</label><input id="taskdept" placeholder="مثال: إنتاج">
+<label>المشروع</label><input id="taskproject" placeholder="مثال: المسودات المجمدة">
+<label>الموعد</label><input id="taskdue" type="date">
+<label>المخرج المطلوب</label><input id="taskoutput" placeholder="إيه اللي يسلَّم بالظبط">
+<button onclick="addTask()">إضافة مهمة</button><p id="taskmsg"></p>
+<h3>كل المهام</h3><div id="tasklist">جارٍ التحميل...</div></div>
+</section>
+
+<section class="page" id="page-meetings">
+<div class="card"><h2>الاجتماعات</h2>
+<label>عنوان الاجتماع</label><input id="meettitle" placeholder="عنوان الاجتماع">
+<label>الموعد</label><input id="meetwhen" placeholder="مثال: السبت ١١ صباحًا">
+<label>ملاحظات</label><textarea id="meetnotes" rows="2"></textarea>
+<button onclick="addMeeting()">تسجيل اجتماع</button><p id="meetmsg"></p>
+<h3>الاجتماعات المسجلة</h3><div id="meetlist">جارٍ التحميل...</div></div>
+</section>
+
+<section class="page" id="page-decisions">
+<div class="card"><h2>القرارات</h2><div id="decisionlist">جارٍ التحميل...</div>
+<div id="decisionform" style="display:none"><h3>تسجيل قرار (للإدارة)</h3>
+<label>عنوان القرار</label><input id="dectitle" placeholder="عنوان القرار">
+<label>نص القرار</label><textarea id="decbody" rows="3"></textarea>
+<label><input type="checkbox" id="decadmin" style="width:auto"> قرار إداري داخلي (يظهر للإدارة فقط)</label>
+<button onclick="addDecision()">تسجيل القرار</button><p id="decmsg"></p></div></div>
+</section>
+
+<section class="page" id="page-search">
+<div class="card"><h2>بحث</h2>
+<label>ابحث في الرسائل والمهام والقرارات</label><input id="searchq" placeholder="كلمة البحث">
+<button onclick="doSearch()">بحث</button><div id="searchres"></div></div>
+</section>
+
+<section class="page" id="page-admin">
+<div class="card"><h2>🛡️ لوحة الإدارة</h2>
+<div class="steps">ولّد كود تفعيل لكل عضو وابعته له على الخاص — الكود والمفتاح بيظهروا تحت اسم العضو هنا للإدارة بس، مع زر نسخ، لحد ما يتلغوا أو تنتهي صلاحيتهم. وبعد ما يفعّل أكّد دخوله من هنا. الإلغاء بيوقف الحساب ومفاتيحه وأكواده وجلساته فورًا.</div>
+<button style="background:var(--gold);color:var(--bg);font-size:17px;padding:14px 22px" onclick="summonAll()">📣 استدعاء الفريق كله</button>
+<div class="steps">ضغطة واحدة تبعت منشن @الكل في غرفة الاجتماعات، وتظهر تنبيه لكل عضو داخل البرنامج، ويتسجل الاستدعاء في سجل التدقيق.</div>
+<h3>الأعضاء الـ١٤ وحالاتهم</h3><div id="members"></div><p id="adminmsg"></p>
+<h3>💾 النسخ الاحتياطي واستعادة البيانات</h3>
+<div class="steps">البيانات محفوظة بره أي جهاز شخصي، وفيه نسخة احتياطية تلقائية مؤرخة كل ٦ ساعات مع نشاط البرنامج (بيتخزن آخر ٢٠ نسخة). من هنا تقدر تنزّل نسخة كاملة، تعمل نسخة فورية، أو تستعيد من ملف أو من نسخة محفوظة — الاستعادة للإدارة بس ومحتاجة تأكيد، وبتعمل نسخة من الحالة الحالية قبل ما تستبدلها.</div>
+<button onclick="backupNow()">نسخة احتياطية فورية</button>
+<button class="ghost" onclick="backupExport()">تنزيل نسخة كاملة (JSON)</button>
+<button class="ghost" onclick="loadBackups()">عرض النسخ المحفوظة</button>
+<div id="backuplist"></div>
+<label>استعادة من ملف نسخة احتياطية</label><input type="file" id="backupfile" accept=".json,application/json">
+<button class="danger" onclick="backupImport()">استعادة من الملف</button>
+<p id="backupmsg"></p>
+<h3>سجل التدقيق</h3><div id="audit"></div></div>
+</section>
+
+<section class="page" id="page-settings">
+<div class="card"><h2>إعداداتي</h2><div id="myinfo"></div>
+<h3>تغيير الرقم السري PIN</h3>
+<label>الرقم السري الحالي</label><input id="oldpin" type="password" inputmode="numeric">
+<label>الرقم السري الجديد (٤–٨ أرقام)</label><input id="newpin" type="password" inputmode="numeric">
+<button onclick="changePin()">تغيير الرقم السري</button><p id="setmsg"></p></div>
+</section>
+</div></main>
+<script>
+let curRoom='عام',me=null,members=[],replyTo='';
+const $=id=>document.getElementById(id);
+async function api(action,opts={}){try{const r=await fetch('/api/index?action='+action,{headers:{'Content-Type':'application/json'},...opts});const t=await r.text();try{return JSON.parse(t);}catch(e){return{error:r.status===413?'الملف أكبر من الحد المسموح (٣ ميجا).':'الخادم رد رد غير متوقع ('+r.status+')، جرّب تاني.'};}}catch(e){return{error:'مش قادر أوصل للخادم، اتأكد من النت وجرّب تاني.'};}}
+function msg(id,t,ok){const e=$(id);e.textContent=t;e.className=ok?'ok':'err';e.style.display=t?'block':'none';}
+const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const statusAr=s=>({'not_activated':'لسه ما فعّلش','pending':'بانتظار تأكيد الإدارة','active':'مفعّل ونشط','revoked':'ملغي'}[s]||s);
+const nameOf=h=>(members.find(m=>m.handle===h)||{}).name||'عضو';
+const arabicText=txt=>{let s=String(txt??'');for(const m of [...members].sort((a,b)=>b.handle.length-a.handle.length)){s=s.replace(new RegExp('@'+m.handle+'(?![A-Za-z0-9_])','gi'),'@'+m.name);}return s.replace(/@all(?![A-Za-z0-9_])/gi,'@الكل');};
+const actionAr=a=>({'bootstrap':'إعداد أول','activate_pending':'تفعيل بانتظار التأكيد','activate_fail':'محاولة تفعيل فاشلة','login':'تسجيل دخول','login_fail':'محاولة دخول فاشلة','logout':'تسجيل خروج','post':'نشر رسالة','post_voice':'إرسال رسالة صوتية','post_file':'إرسال ملف','task_add':'إضافة مهمة','task_done':'تحديث مهمة','task_update':'تعديل مهمة','meeting_add':'تسجيل اجتماع','decision_add':'تسجيل قرار','change_pin':'تغيير الرقم السري','gen_code':'توليد كود تفعيل','gen_reset_code':'توليد كود إعادة تعيين الرقم السري','reset_pin':'إعادة تعيين الرقم السري','reset_pin_fail':'محاولة إعادة تعيين فاشلة','gen_key':'توليد مفتاح وكيل','confirm':'تأكيد دخول','unlock':'فك قفل','revoke':'إلغاء حساب','backup_export':'تنزيل نسخة احتياطية','backup_now':'نسخة احتياطية فورية','backup_cron':'نسخة احتياطية تلقائية','backup_restore':'استعادة نسخة احتياطية','summon_all':'استدعاء الفريق كله'}[a]||'إجراء');
+const detailAr=d=>{if(!d)return'';if(members.some(m=>m.handle===d))return nameOf(d);if(String(d).includes('/'))return'نسخة احتياطية';if(/^[a-f0-9]{16,}$/i.test(d))return'';return arabicText(d);};
+const ONLINE_MS=5*60*1000;
+function agoAr(t){if(!t)return'لسه ما ظهرش';const d=Date.now()-t;if(d<=ONLINE_MS)return'متصل الآن';const m=Math.floor(d/60000);if(m<60)return'آخر ظهور من '+m+' دقيقة';const h=Math.floor(m/60);if(h<24)return'آخر ظهور من '+h+' ساعة';return'آخر ظهور '+new Date(t).toLocaleString('ar-EG');}
+function renderPresence(list){if(!list||!list.length)return;members=list;
+const on=list.filter(m=>m.online||(m.lastSeen&&Date.now()-m.lastSeen<=ONLINE_MS));
+const oc=$('onlinecount');if(oc)oc.textContent='متصل الآن: '+on.length+' / '+list.length;
+const el=$('presence');if(el)el.innerHTML=list.map(m=>{const online=m.online||(m.lastSeen&&Date.now()-m.lastSeen<=ONLINE_MS);
+return `<div class="pres"><span><span class="dot ${online?'on':''}"></span><b>${esc(m.name)}</b></span><span class="badge ${online?'active':''}">${online?'متصل الآن':esc(agoAr(m.lastSeen))}</span>${m.level==='admin'?'<span class="badge admin">إدارة</span>':''}</div>`;}).join('');}
+async function heartbeat(){if(!me)return;const d=await api('heartbeat',{method:'POST',body:'{}'});if(d.members)renderPresence(d.members);}
+function go(page){document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('show',s.id==='page-'+page));
+document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+if(page==='dash')loadDash();if(page==='chat')openRoom(curRoom);if(page==='tasks')loadTasks();
+if(page==='meetings')loadMeetings();if(page==='decisions')loadDecisions();if(page==='admin')loadAdmin();}
+async function init(){const s=await api('status');
+if(s.members){members=s.members;$('handle').innerHTML='<option value="" selected>اختار اسمك</option>'+s.members.map(m=>`<option value="${m.handle}">${m.name} — ${statusAr(m.status)}</option>`).join('');}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('auth').style.display!=='none')enter();});
+const m=await api('me');if(m.me)showApp(m);}
+function authHint(){const m=members.find(x=>x.handle===$('handle').value);const code=$('code').value.trim();
+$('enterbtn').textContent=code?(m&&m.status==='active'?'تعيين رقم سري جديد':'تفعيل الحساب'):'دخول البرنامج';
+$('authhint').textContent=!m?'اختار اسمك الأول.':m.status==='active'?'حسابك مفعّل: ادخل برقمك السري من غير كود. لو الرقم مش معاك، اطلب من الإدارة كود إعادة تعيين على الخاص، واكتبه هنا مع رقم سري جديد من اختيارك.':m.status==='pending'?'حسابك بانتظار تأكيد الإدارة، وبعد التأكيد ادخل برقمك السري من غير كود.':'أول مرة: اكتب كود التفعيل واختار رقم سري PIN، وبعد تأكيد الإدارة ادخل بنفس الرقم.';}
+const normPinJS=v=>String(v||'').trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+async function enter(){const handle=$('handle').value;if(!handle)return msg('authmsg','اختار اسمك الأول.');
+const pin=normPinJS($('pin').value);
+if(!/^\d{4,8}$/.test(pin))return msg('authmsg','الرقم السري PIN لازم يكون من ٤ لـ٨ أرقام.');
+const m=members.find(x=>x.handle===handle);const code=$('code').value.replace(/[\s-]/g,'').toUpperCase();
+if(code&&m&&m.status==='active'){
+const r=await api('reset_pin',{method:'POST',body:JSON.stringify({handle,code,pin})});
+if(r.ok){$('code').value='';authHint();return msg('authmsg','تم تعيين رقمك السري الجديد ✅ سيب خانة الكود فاضية واضغط «دخول البرنامج» بنفس الرقم.',true);}
+return msg('authmsg',r.error||'إعادة التعيين فشلت، اتأكد من الاسم والكود.');}
+if(code&&(!m||m.status!=='active')){
+const r=await api('activate',{method:'POST',body:JSON.stringify({handle,code,pin})});
+if(r.ok){$('code').value='';if(m)m.status='pending';authHint();return msg('authmsg','تم التفعيل ✅ حسابك بانتظار تأكيد الإدارة، وبعد التأكيد اضغط «دخول البرنامج» بنفس الرقم السري.',true);}
+return msg('authmsg',r.error||'التفعيل فشل، اتأكد من الاسم والكود.');}
+const r=await api('login',{method:'POST',body:JSON.stringify({handle,pin})});
+if(r.ok){showApp(await api('me'));}else msg('authmsg',r.error||'الدخول فشل، جرّب تاني.');}
+function showApp(m){me=m.me;members=m.members||members;$('auth').style.display='none';$('app').style.display='block';
+$('me').textContent='أهلًا '+me.name+' — '+(me.level==='admin'?'إدارة':'عضو تشغيلي');
+$('rooms').innerHTML=m.rooms.map(r=>`<button class="room${r===curRoom?' active':''}" onclick="openRoom('${r}')">${r}</button>`).join('');
+$('taskassignee').innerHTML=members.map(x=>`<option value="${x.handle}">${x.name}</option>`).join('');
+$('mentionchips').innerHTML='<button class="small ghost" onclick="addMention(\'الكل\')">@الكل</button>'+members.map(x=>`<button class="small ghost" onclick="addMention('${x.name}')">@${x.name}</button>`).join('');
+$('myinfo').innerHTML=`<b>${esc(me.name)}</b> <span class="badge ${me.level==='admin'?'admin':''}">${me.level==='admin'?'إدارة':'تشغيلي'}</span>`;
+if(me.level==='admin'){$('admintab').style.display='';$('decisionform').style.display='block';$('summonbtn').style.display='';} loadNotifications();
+renderPresence(members);heartbeat();go('dash');}
+async function loadDash(){const d=await api('dashboard');if(!d.stats)return;const st=d.stats;
+$('stats').innerHTML=[['متصلون الآن',(st.online??0)+' / 14'],['أعضاء مفعّلون',st.active+' / 14'],['بانتظار التأكيد',st.pending],['رسائل',st.messages],['منشنات تخصك',st.mentions],['مهام مفتوحة',st.openTasks],['اجتماعات',st.meetings],['قرارات',st.decisions]]
+.map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
+$('recent').innerHTML=(d.recent&&d.recent.length)?d.recent.slice().reverse().map(msgHtml).join(''):'لا رسائل بعد';
+renderPresence(d.members);if(d.notifications)renderNotifications(d.notifications);loadInbox();}
+function attHtml(a){if(!a||!a.id)return'';const url='/api/index?action=file&id='+encodeURIComponent(a.id);
+const size=a.size>=1048576?(Math.round(a.size/104857.6)/10)+' ميجا':Math.max(1,Math.round(a.size/1024))+' كيلوبايت';
+if(a.kind==='image')return `<a href="${url}" target="_blank" rel="noopener"><img class="att" src="${url}" alt="${esc(a.name)}" loading="lazy"></a><small>🖼️ ${esc(a.name)} — ${size}</small><br>`;
+if(a.kind==='audio')return `<audio class="att" controls preload="metadata" src="${url}"></audio><small>${a.voice?'🎙️ رسالة صوتية':'🎵 '+esc(a.name)} — ${size}</small><br>`;
+return `<a class="attdoc" href="${url}" download>📄 ${esc(a.name)} — ${size} — تنزيل</a><br>`;}
+function msgHtml(x){const from=nameOf(x.from);return `<div class="msg"><span class="from">${esc(from)}</span> <small>${esc(x.room)} — ${new Date(x.t).toLocaleString('ar-EG')}</small>${x.replyTo?' <span class="badge">رد</span>':''}<br>${x.text?esc(arabicText(x.text))+'<br>':''}${attHtml(x.attachment)}<button class="small ghost" onclick="setReply('${x.id}','${esc(from)}')">رد</button></div>`;}
+function addMention(name){const el=$('text');el.value=(el.value?el.value.replace(/\s*$/,' '):'')+'@'+name+' ';el.focus();}
+function setReply(id,name){replyTo=id;$('replyinfo').innerHTML=`<span class="badge">بترد على ${esc(name)}</span> <button class="small ghost" onclick="replyTo='';document.getElementById('replyinfo').innerHTML=''">إلغاء الرد</button>`;$('text').focus();}
+async function loadInbox(){const d=await api('inbox');
+$('inbox').innerHTML=(d.messages&&d.messages.length)?d.messages.map(msgHtml).join(''):'لا منشنات بعد';}
+async function openRoom(r){curRoom=r;$('roomtitle').textContent='غرفة: '+r;
+document.querySelectorAll('.room').forEach(b=>b.classList.toggle('active',b.textContent===r));
+const d=await api('messages&room='+encodeURIComponent(r));
+const sig=r+'|'+(d.messages||[]).map(x=>x.id).join(',');
+if(sig===window._msgSig)return;window._msgSig=sig;
+$('msgs').innerHTML=(d.messages&&d.messages.length)?d.messages.map(msgHtml).join(''):'لا رسائل في الغرفة دي بعد، كن أول من يكتب.';}
+async function post(){const t=$('text').value.trim();if(!t)return msg('postmsg','اكتب رسالة الأول.');
+const r=await api('post',{method:'POST',body:JSON.stringify({room:curRoom,text:t,replyTo})});
+if(r.ok){$('text').value='';replyTo='';$('replyinfo').innerHTML='';msg('postmsg','',true);openRoom(curRoom);}else msg('postmsg',r.error||'الإرسال فشل');}
+const MAX_FILE=3*1024*1024;
+function blobToB64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(blob);});}
+async function uploadBlob(blob,name,voice){
+if(blob.size>MAX_FILE)return msg('postmsg','الملف أكبر من الحد المسموح (٣ ميجا).');
+msg('postmsg','جارٍ الإرسال...',true);
+const data=await blobToB64(blob);
+const r=await api('upload',{method:'POST',body:JSON.stringify({room:curRoom,text:$('text').value.trim(),replyTo,voice:!!voice,file:{name,data}})});
+if(r.ok){$('text').value='';replyTo='';$('replyinfo').innerHTML='';msg('postmsg','اترسل ✅',true);window._msgSig='';openRoom(curRoom);}
+else msg('postmsg',r.error||'الإرسال فشل');
+return r;}
+async function sendFile(input){const f=input.files&&input.files[0];input.value='';if(!f)return;
+if(f.size>MAX_FILE)return msg('postmsg','الملف أكبر من الحد المسموح (٣ ميجا).');
+await uploadBlob(f,f.name,false);}
+let recorder=null,recChunks=[],recStream=null,recTimer=null,recStart=0,recBlob=null;
+function recExt(mime){if(mime.includes('ogg'))return'ogg';if(mime.includes('mp4'))return'm4a';if(mime.includes('mpeg'))return'mp3';if(mime.includes('wav'))return'wav';return'webm';}
+async function toggleRecord(){
+if(recorder&&recorder.state==='recording'){recorder.stop();return;}
+if(!navigator.mediaDevices||!window.MediaRecorder)return msg('postmsg','المتصفح ده لا يدعم التسجيل الصوتي.');
+try{recStream=await navigator.mediaDevices.getUserMedia({audio:true});}
+catch(e){return msg('postmsg','محتاج إذن الميكروفون عشان تسجل رسالة صوتية.');}
+recChunks=[];recBlob=null;
+recorder=new MediaRecorder(recStream);
+recorder.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data);};
+recorder.onstop=()=>{clearInterval(recTimer);recStream.getTracks().forEach(t=>t.stop());
+recBlob=new Blob(recChunks,{type:recorder.mimeType||'audio/webm'});
+$('voicebtn').textContent='🎙️ تحدث بالصوت';
+const bar=$('recbar');bar.style.display='block';
+bar.innerHTML='🎙️ تسجيلك جاهز، اسمعه قبل الإرسال:<br><audio controls style="width:min(100%,420px)" src="'+URL.createObjectURL(recBlob)+'"></audio><br>'
++'<button class="small" onclick="sendVoice()">إرسال الرسالة الصوتية</button> <button class="small ghost" onclick="cancelVoice()">إلغاء</button>';};
+recorder.start();recStart=Date.now();
+$('voicebtn').textContent='⏹️ إيقاف التسجيل';
+const bar=$('recbar');bar.style.display='block';
+const tick=()=>{const s=Math.floor((Date.now()-recStart)/1000);bar.innerHTML='<span class="recdot"></span>جارٍ التسجيل... '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' — اضغط «إيقاف التسجيل» لما تخلص.';
+if(s>=180&&recorder.state==='recording')recorder.stop();};
+tick();recTimer=setInterval(tick,500);}
+async function sendVoice(){if(!recBlob)return;const b=recBlob;recBlob=null;$('recbar').style.display='none';
+await uploadBlob(b,'رسالة-صوتية.'+recExt(b.type||''),true);}
+function cancelVoice(){recBlob=null;$('recbar').style.display='none';$('recbar').innerHTML='';}
+async function loadTasks(){const d=await api('tasks');
+window._tasks=d.tasks||[];
+$('tasklist').innerHTML=(d.tasks&&d.tasks.length)?d.tasks.slice().reverse().map(t=>`<div class="item ${t.status==='done'?'done':''}"><b>${esc(arabicText(t.title))}</b><br><small>المكلَّف: ${esc(nameOf(t.assignee))} — من: ${esc(nameOf(t.by))} — ${t.status==='done'?'منجزة ✅':'مفتوحة'}${t.dept?' — القسم: '+esc(arabicText(t.dept)):''}${t.project?' — المشروع: '+esc(arabicText(t.project)):''}${t.due?' — الموعد: '+esc(t.due):''}${t.output?'<br>المخرج: '+esc(arabicText(t.output)):''}</small><br><button class="small ghost" onclick="toggleTask('${t.id}')">${t.status==='done'?'إعادة فتح':'إنجاز'}</button> <button class="small ghost" onclick="editTask('${t.id}')">تعديل الحقول</button></div>`).join(''):'لا مهام بعد';}
+async function addTask(){const title=$('tasktitle').value.trim();if(!title)return msg('taskmsg','اكتب عنوان المهمة.');
+const r=await api('task_add',{method:'POST',body:JSON.stringify({title,assignee:$('taskassignee').value,dept:$('taskdept').value,project:$('taskproject').value,due:$('taskdue').value,output:$('taskoutput').value})});
+msg('taskmsg',r.ok?'اتسجلت المهمة ✅':r.error,r.ok);if(r.ok){$('tasktitle').value='';$('taskoutput').value='';loadTasks();}}
+async function editTask(id){const t=(window._tasks||[]).find(x=>x.id===id);if(!t)return;
+const dept=prompt('القسم',t.dept||'');if(dept===null)return;
+const project=prompt('المشروع',t.project||'');if(project===null)return;
+const due=prompt('الموعد (سنة-شهر-يوم، فاضي للإلغاء)',t.due||'');if(due===null)return;
+const output=prompt('المخرج المطلوب',t.output||'');if(output===null)return;
+const r=await api('task_update',{method:'POST',body:JSON.stringify({id,dept,project,due,output})});
+msg('taskmsg',r.ok?'اتعدلت المهمة ✅':r.error,r.ok);if(r.ok)loadTasks();}
+async function toggleTask(id){await api('task_done',{method:'POST',body:JSON.stringify({id})});loadTasks();}
+async function loadMeetings(){const d=await api('meetings');
+$('meetlist').innerHTML=(d.meetings&&d.meetings.length)?d.meetings.slice().reverse().map(m=>`<div class="item"><b>${esc(arabicText(m.title))}</b><br><small>${esc(m.when)} — سجّله ${esc(nameOf(m.by))}</small><br>${esc(arabicText(m.notes))}</div>`).join(''):'لا اجتماعات مسجلة بعد';}
+async function addMeeting(){const title=$('meettitle').value.trim();if(!title)return msg('meetmsg','اكتب عنوان الاجتماع.');
+const r=await api('meeting_add',{method:'POST',body:JSON.stringify({title,when:$('meetwhen').value,notes:$('meetnotes').value})});
+msg('meetmsg',r.ok?'اتسجل الاجتماع ✅':r.error,r.ok);if(r.ok){$('meettitle').value='';loadMeetings();}}
+async function loadDecisions(){const d=await api('decisions');
+$('decisionlist').innerHTML=(d.decisions&&d.decisions.length)?d.decisions.slice().reverse().map(x=>`<div class="item"><b>${esc(arabicText(x.title))}</b> ${x.adminOnly?'<span class="badge admin">إداري</span>':''}<br><small>${new Date(x.t).toLocaleString('ar-EG')} — ${esc(nameOf(x.by))}</small><br>${esc(x.body)}</div>`).join(''):'لا قرارات مسجلة بعد';}
+async function addDecision(){const title=$('dectitle').value.trim();if(!title)return msg('decmsg','اكتب عنوان القرار.');
+const r=await api('decision_add',{method:'POST',body:JSON.stringify({title,body:$('decbody').value,adminOnly:$('decadmin').checked})});
+msg('decmsg',r.ok?'اتسجل القرار ✅':r.error,r.ok);if(r.ok){$('dectitle').value='';$('decbody').value='';loadDecisions();}}
+async function doSearch(){const q=$('searchq').value.trim();if(!q)return;
+const d=await api('search&q='+encodeURIComponent(q));
+$('searchres').innerHTML='<h3>رسائل</h3>'+((d.messages||[]).map(msgHtml).join('')||'لا نتائج')
++'<h3>مهام</h3>'+((d.tasks||[]).map(t=>`<div class="item"><b>${esc(arabicText(t.title))}</b> <small>المكلَّف: ${esc(nameOf(t.assignee))} — من: ${esc(nameOf(t.by))}</small></div>`).join('')||'لا نتائج')
++'<h3>قرارات</h3>'+((d.decisions||[]).map(x=>`<div class="item"><b>${esc(arabicText(x.title))}</b> <small>${esc(nameOf(x.by))}</small><br>${esc(arabicText(x.body))}</div>`).join('')||'لا نتائج');}
+async function changePin(){if(!/^\d{4,8}$/.test($('newpin').value))return msg('setmsg','الرقم السري الجديد من ٤ لـ٨ أرقام.');
+const r=await api('change_pin',{method:'POST',body:JSON.stringify({oldPin:$('oldpin').value,newPin:$('newpin').value})});
+msg('setmsg',r.ok?'اتغير الرقم السري ✅':r.error,r.ok);}
+async function logout(){await api('logout',{method:'POST',body:'{}'});location.reload();}
+async function summonAll(){if(!confirm('استدعاء الفريق كله دلوقتي؟ هيتبعت منشن @الكل في غرفة الاجتماعات وتنبيه لكل عضو.'))return;
+const r=await api('summon_all',{method:'POST',body:'{}'});
+const el=$('summonmsg');if(el)el.textContent=r.ok?('اتنفذ الاستدعاء ✅ وصل تنبيه لـ'+r.notified+' عضو'):r.error;
+if(r.ok){curRoom='غرفة-الاجتماعات';go('chat');}else alert(r.error||'الاستدعاء فشل');}
+function renderNotifications(list){const b=$('summonbanner');if(!b)return;const unread=(list||[]).filter(n=>!n.read);
+if(!unread.length){b.style.display='none';b.innerHTML='';return;}
+const n=unread[0];b.style.display='block';
+b.innerHTML='📣 تنبيه استدعاء من '+esc(n.byName)+' — '+esc(arabicText(n.text))+' <small>'+new Date(n.t).toLocaleString('ar-EG')+'</small>'+(unread.length>1?' <span class="badge">و'+(unread.length-1)+' تنبيه كمان</span>':'')
++'<br><button onclick="openSummon(\''+n.id+'\',\''+esc(n.room)+'\')">فتح غرفة الاجتماعات</button> <button onclick="dismissNotifications()">تم، فهمت</button>';}
+async function loadNotifications(){if(!me)return;const d=await api('notifications');if(d.notifications)renderNotifications(d.notifications);}
+async function openSummon(id,room){await api('notification_read',{method:'POST',body:JSON.stringify({id})});await loadNotifications();curRoom=room||'غرفة-الاجتماعات';go('chat');}
+async function dismissNotifications(){const d=await api('notification_read',{method:'POST',body:JSON.stringify({all:true})});if(d.notifications)renderNotifications(d.notifications);}
+async function loadAdmin(){const d=await api('admin');if(!d.members)return;members=d.members;
+$('members').innerHTML=d.members.map(m=>`<div class="member"><b>${esc(m.name)}</b><span class="badge ${m.level==='admin'?'admin':''}">${m.level==='admin'?'إدارة':'تشغيلي'}</span><span class="badge ${m.status}">${statusAr(m.status)}</span><span class="badge ${m.online?'active':''}"><span class="dot ${m.online?'on':''}"></span>${m.online?'متصل الآن':esc(agoAr(m.lastSeen))}</span>${m.locked?`<span class="badge pending">موقوف لحد ${new Date(m.lockUntil).toLocaleTimeString('ar-EG')}</span>`:''}
+<button class="small" onclick="unlockU('${m.handle}')">🔓 فك الوقف</button><button class="small" onclick="genCode('${m.handle}')">كود تفعيل</button><button class="small" onclick="genResetCode('${m.handle}')">إعادة تعيين الرقم السري</button><button class="small ghost" onclick="genKey('${m.handle}')">مفتاح وكيل</button>
+<button class="small" onclick="confirmU('${m.handle}')">تأكيد دخول</button><button class="small danger" onclick="revoke('${m.handle}')">إلغاء</button>
+${m.code?`<div class="secret"><span>كود تفعيل ${esc(m.name)}:</span> <code dir="ltr">${esc(m.code)}</code> <button class="small" onclick="copyText('${esc(m.code)}',this)">نسخ</button> <small>صالح لحد ${new Date(m.codeExp).toLocaleString('ar-EG')}</small></div>`:''}
+${m.resetCode?`<div class="secret"><span>كود إعادة تعيين الرقم السري لـ${esc(m.name)}:</span> <code dir="ltr">${esc(m.resetCode)}</code> <button class="small" onclick="copyText('${esc(m.resetCode)}',this)">نسخ</button> <small>صالح لحد ${new Date(m.resetCodeExp).toLocaleString('ar-EG')} — ابعته للعضو على الخاص بس، وهو يختار رقمه السري بنفسه</small></div>`:''}
+${m.key?`<div class="secret"><span>مفتاح وكيل ${esc(m.name)}:</span> <code dir="ltr">${esc(m.key)}</code> <button class="small" onclick="copyText('${esc(m.key)}',this)">نسخ</button></div>`:''}
+</div>`).join('');
+$('audit').innerHTML=(d.audit||[]).map(a=>`<div><small>${new Date(a.t).toLocaleString('ar-EG')}</small> ${esc(nameOf(a.actor))} — ${esc(actionAr(a.action))} ${esc(detailAr(a.detail))}</div>`).join('')||'لا سجلات بعد';}
+async function copyText(txt,btn){try{await navigator.clipboard.writeText(txt);}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}const o=btn.textContent;btn.textContent='اتنسخ ✅';setTimeout(()=>btn.textContent=o,1500);}
+async function genCode(h){const r=await api('gen_code',{method:'POST',body:JSON.stringify({handle:h})});msg('adminmsg',r.ok?('كود تفعيل '+nameOf(h)+' ظهر تحت اسمه، انسخه وابعته على الخاص.'):r.error,r.ok);loadAdmin();}
+async function genResetCode(h){const r=await api('gen_reset_code',{method:'POST',body:JSON.stringify({handle:h})});msg('adminmsg',r.ok?('كود إعادة تعيين الرقم السري لـ'+nameOf(h)+' ظهر تحت اسمه، انسخه وابعته له على الخاص بس.'):r.error,r.ok);loadAdmin();}
+async function genKey(h){const r=await api('gen_key',{method:'POST',body:JSON.stringify({handle:h})});msg('adminmsg',r.ok?('مفتاح وكيل '+nameOf(h)+' ظهر تحت اسمه، انسخه وابعته على الخاص.'):r.error,r.ok);loadAdmin();}
+async function confirmU(h){const r=await api('confirm',{method:'POST',body:JSON.stringify({handle:h})});msg('adminmsg',r.ok?'تم تأكيد دخول '+nameOf(h):r.error,r.ok);loadAdmin();}
+async function unlockU(h){const r=await api('unlock',{method:'POST',body:JSON.stringify({handle:h})});msg('adminmsg',r.ok?'اتفك وقف '+nameOf(h)+' ✅ يقدر يحاول يدخل دلوقتي.':r.error,r.ok);loadAdmin();}
+async function revoke(h){if(!confirm('إلغاء حساب '+nameOf(h)+' ومفاتيحه وأكواده وجلساته؟'))return;const r=await api('revoke',{method:'POST',body:JSON.stringify({handle:h})});msg('adminmsg',r.ok?'تم إلغاء '+nameOf(h):r.error,r.ok);loadAdmin();}
+async function backupNow(){const r=await api('backup_now',{method:'POST',body:'{}'});msg('backupmsg',r.ok?'اتعملت نسخة احتياطية فورية ✅':r.error,r.ok);if(r.ok)loadBackups();}
+async function backupExport(){const r=await api('backup_export');if(!r.state)return msg('backupmsg',r.error||'التصدير فشل');
+const blob=new Blob([JSON.stringify(r,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='qanun-team-chat-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);msg('backupmsg','نزلت النسخة الكاملة ✅ خزنها في مكان آمن.',true);}
+async function loadBackups(){const d=await api('backup_list');if(!d.backups)return msg('backupmsg',d.error||'مش قادر أجيب النسخ');
+$('backuplist').innerHTML=(d.lastBackupAt?`<small>آخر نسخة تلقائية: ${new Date(d.lastBackupAt).toLocaleString('ar-EG')}</small>`:'')+(d.backups.length?d.backups.map(b=>`<div class="item"><code dir="ltr">${esc(b.pathname.split('/').pop())}</code><br><small>${new Date(b.uploadedAt).toLocaleString('ar-EG')} — ${Math.round(b.size/102.4)/10} KB</small> <button class="small danger" onclick="backupRestore('${esc(b.pathname)}')">استعادة النسخة دي</button></div>`).join(''):'<div>لا نسخ محفوظة بعد</div>');}
+async function backupRestore(path){if(!confirm('استعادة النسخة دي هتستبدل بيانات البرنامج الحالية. متأكد؟'))return;
+if(prompt('للتأكيد اكتب RESTORE')!=='RESTORE')return msg('backupmsg','اتلغت الاستعادة.');
+const r=await api('backup_restore',{method:'POST',body:JSON.stringify({pathname:path,confirm:'RESTORE'})});
+msg('backupmsg',r.ok?r.msg:r.error,r.ok);if(r.ok)setTimeout(()=>location.reload(),2000);}
+async function backupImport(){const f=$('backupfile').files[0];if(!f)return msg('backupmsg','اختر ملف النسخة الاحتياطية الأول.');
+let data;try{data=JSON.parse(await f.text());}catch(e){return msg('backupmsg','الملف مش JSON صالح.');}
+if(!confirm('استعادة الملف ده هتستبدل بيانات البرنامج الحالية. متأكد؟'))return;
+if(prompt('للتأكيد اكتب RESTORE')!=='RESTORE')return msg('backupmsg','اتلغت الاستعادة.');
+const r=await api('backup_import',{method:'POST',body:JSON.stringify({backup:data,confirm:'RESTORE'})});
+msg('backupmsg',r.ok?r.msg:r.error,r.ok);if(r.ok)setTimeout(()=>location.reload(),2000);}
+init();
+// Usage guard (2026-12-11): one refresh per minute instead of the old 20s+60s
+// double polling, and nothing at all while the tab is hidden. Sending a
+// message still refreshes the room immediately.
+setInterval(async()=>{if(!me||document.hidden)return;await heartbeat();await loadNotifications();
+if(document.querySelector('#page-chat.show'))openRoom(curRoom);
+else if(document.querySelector('#page-dash.show'))loadDash();},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me){heartbeat();loadNotifications();}});
+</script></body></html>
