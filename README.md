@@ -3,7 +3,7 @@
 برنامج الفريق الداخلي: دردشة واجتماعات ومهام وقرارات، بأسماء عربية وحضور حي.
 
 - الرابط الأساسي: https://qanun-team-chat.vercel.app
-- النشر: تلقائي من هذا المستودع على Vercel (فرع `main` = إنتاج).
+- النشر: الهدف تلقائي من هذا المستودع على Vercel (فرع `main` = إنتاج) بعد إضافة GitHub Login Connection لحساب Vercel وربط المشروع بالمستودع؛ حتى ذلك الحين النشر يدوي من نفس الكود.
 - التخزين: Cloudflare D1 خلف بوابة محمية بسر؛ الأسرار في متغيرات بيئة Vercel فقط، ولا تُكتب في الكود أبدًا.
 - متغيرات البيئة المطلوبة: `SESSION_SECRET`، `CRON_SECRET`، `ADMIN_BOOTSTRAP_CODE`، `STORAGE_GATEWAY_URL`، `STORAGE_GATEWAY_SECRET`.
 
