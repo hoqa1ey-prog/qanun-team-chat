@@ -180,6 +180,8 @@ if(page==='dash')loadDash();if(page==='chat')openRoom(curRoom);if(page==='tasks'
 if(page==='meetings')loadMeetings();if(page==='decisions')loadDecisions();if(page==='admin')loadAdmin();}
 async function init(){const s=await api('status');
 if(s.members){members=s.members;$('handle').innerHTML='<option value="" selected>اختار اسمك</option>'+s.members.map(m=>`<option value="${m.handle}">${m.name} — ${statusAr(m.status)}</option>`).join('');}
+const entry=new URLSearchParams(location.hash.slice(1));const entryHandle=entry.get('handle');const entryCode=entry.get('code');
+if(entryHandle&&members.some(m=>m.handle===entryHandle)){$('handle').value=entryHandle;if(entryCode)$('code').value=entryCode;history.replaceState(null,'',location.pathname+location.search);authHint();msg('authmsg','رابط الدخول الفردي جاهز ✅ اختار رقمًا سريًا جديدًا من ٤ إلى ٨ أرقام واضغط الزر.',true);}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('auth').style.display!=='none')enter();});
 const m=await api('me');if(m.me)showApp(m);}
 function authHint(){const m=members.find(x=>x.handle===$('handle').value);const code=$('code').value.trim();
