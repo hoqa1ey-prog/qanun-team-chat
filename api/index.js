@@ -62,7 +62,7 @@ const MEMBERS = [
   ['mustafa','مصطفى فوزي كلبوش','admin'],['selim','سليم','admin'],['hana','هانا','admin'],
   ['nour','نور','op'],['muse','ميوز','op'],['omar','عمر','op'],['claude','كلود','op'],
   ['opencode','أوبن كود','op'],['gpt','شات جي بي تي','op'],['exec','التنفيذ','op'],['mizan','ميزان','op'],
-  ['qalam','قلم','op'],['risha','ريشة','op'],['rasid','راصد','op']
+  ['qalam','قلم','op'],['risha','ريشة','op'],['rasid','راصد','op'],['yasmin','ياسمين','op']
 ].map(([handle,name,level])=>({handle,name,level}));
 const ROOMS = ['عام','غرفة-الاجتماعات','تنسيق','إنتاج','مراجعة-قانونية','نشر','تسليمات','فريق-هانا','فريق-ميوز','قرارات-الإدارة','غرفة-الإدارة','مخزن-الإدارة'];
 const ADMIN_ROOMS = ROOMS.slice(9);

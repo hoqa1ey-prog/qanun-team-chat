@@ -134,7 +134,7 @@ section.page{display:none}section.page.show{display:block}
 <div class="steps">ولّد كود تفعيل لكل عضو وابعته له على الخاص — الكود والمفتاح بيظهروا تحت اسم العضو هنا للإدارة بس، مع زر نسخ، لحد ما يتلغوا أو تنتهي صلاحيتهم. وبعد ما يفعّل أكّد دخوله من هنا. الإلغاء بيوقف الحساب ومفاتيحه وأكواده وجلساته فورًا.</div>
 <button style="background:var(--gold);color:var(--bg);font-size:17px;padding:14px 22px" onclick="summonAll()">📣 استدعاء الفريق كله</button>
 <div class="steps">ضغطة واحدة تبعت منشن @الكل في غرفة الاجتماعات، وتظهر تنبيه لكل عضو داخل البرنامج، ويتسجل الاستدعاء في سجل التدقيق.</div>
-<h3>الأعضاء الـ١٤ وحالاتهم</h3><div id="members"></div><p id="adminmsg"></p>
+<h3>الأعضاء الـ١٥ وحالاتهم</h3><div id="members"></div><p id="adminmsg"></p>
 <h3>💾 النسخ الاحتياطي واستعادة البيانات</h3>
 <div class="steps">البيانات محفوظة بره أي جهاز شخصي، وفيه نسخة احتياطية تلقائية مؤرخة كل ٦ ساعات مع نشاط البرنامج (بيتخزن آخر ٢٠ نسخة). من هنا تقدر تنزّل نسخة كاملة، تعمل نسخة فورية، أو تستعيد من ملف أو من نسخة محفوظة — الاستعادة للإدارة بس ومحتاجة تأكيد، وبتعمل نسخة من الحالة الحالية قبل ما تستبدلها.</div>
 <button onclick="backupNow()">نسخة احتياطية فورية</button>
@@ -211,7 +211,7 @@ $('myinfo').innerHTML=`<b>${esc(me.name)}</b> <span class="badge ${me.level==='a
 if(me.level==='admin'){$('admintab').style.display='';$('decisionform').style.display='block';$('summonbtn').style.display='';} loadNotifications();
 renderPresence(members);heartbeat();go('dash');}
 async function loadDash(){const d=await api('dashboard');if(!d.stats)return;const st=d.stats;
-$('stats').innerHTML=[['متصلون الآن',(st.online??0)+' / 14'],['أعضاء مفعّلون',st.active+' / 14'],['بانتظار التأكيد',st.pending],['رسائل',st.messages],['منشنات تخصك',st.mentions],['مهام مفتوحة',st.openTasks],['اجتماعات',st.meetings],['قرارات',st.decisions]]
+$('stats').innerHTML=[['متصلون الآن',(st.online??0)+' / 15'],['أعضاء مفعّلون',st.active+' / 15'],['بانتظار التأكيد',st.pending],['رسائل',st.messages],['منشنات تخصك',st.mentions],['مهام مفتوحة',st.openTasks],['اجتماعات',st.meetings],['قرارات',st.decisions]]
 .map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
 $('recent').innerHTML=(d.recent&&d.recent.length)?d.recent.slice().reverse().map(msgHtml).join(''):'لا رسائل بعد';
 renderPresence(d.members);if(d.notifications)renderNotifications(d.notifications);loadInbox();}
